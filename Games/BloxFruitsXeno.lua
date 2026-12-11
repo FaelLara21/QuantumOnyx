@@ -29,6 +29,24 @@ end
 
 if not RunService then
 	print("[X2] Entrou no bloco RunService")
+		-- ═══════════════════════════════════════════════════════════
+	-- XENO FIX: carrega Data.lua ANTES dos WaitForChild
+	-- O thread do script corrompe após ~20 yields (bug do Xeno)
+	-- Movendo o loadstring pra thread limpa (yield #1), funciona
+	-- ═══════════════════════════════════════════════════════════
+	print("[X2.1] Pre-loading Data.lua (thread limpa)...")
+	local _dataUrl = "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/Util/BloxFruitModule/Preload/Data.lua"
+	local _dataSrc = game:HttpGet(_dataUrl)
+	print("[X2.2] bytes:", #_dataSrc)
+	local _dataChunk, _dataErr = loadstring(_dataSrc)
+	print("[X2.3] compilou:", type(_dataChunk), "| err:", tostring(_dataErr))
+	if _dataChunk then
+		getgenv().QO_DataLua = _dataChunk()
+		print("[X2.4] Data.lua OK:", type(getgenv().QO_DataLua))
+	else
+		getgenv().QO_DataLua = {}
+	end
+	-- ═══════════════════════════════════════════════════════════
 	local fn = cloneref or function(arg)
 		return arg
 	end
@@ -401,8 +419,8 @@ if not RunService then
 		}
 		print("[XENO] QuantumThemeManager stubado")
 	end
-	print("[X22] Carregando Data.lua via fn5...")
-	local lua = fn5("Util/BloxFruitModule/Preload/Data.lua") or {}
+	print("[X22] Data.lua (do cache)")
+	local lua = getgenv().QO_DataLua or {}
 	print("[X23] Data.lua OK")
 	print("[X24] Carregando Visuals.lua via fn5...")
 	local lua2 = {}
