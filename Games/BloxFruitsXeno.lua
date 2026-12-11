@@ -4363,28 +4363,29 @@ Restock: %s
 	end
 
 	RemoveEffects = function()
-		return function()
-			pcall(function()
-				local container = v4.Effect.Container
-				local CameraShaker = safeRequire(v4.Util:FindFirstChild("CameraShaker"), "CameraShaker", 3)
-				if CameraShaker and CameraShaker.Stop then CameraShaker:Stop() end
-				-- resto
-			end)
-		end
-	end
+    return function()
+        pcall(function()
+            local container = v4.Effect.Container
+            local CameraShaker = safeRequire(v4.Util:FindFirstChild("CameraShaker"), "CameraShaker", 3)
+            local Death = safeRequire(container:FindFirstChild("Death"), "DeathEffect", 3)
+            local Respawn = safeRequire(container:FindFirstChild("Respawn"), "RespawnEffect", 3)
+            local LevelUp = safeRequire(container:FindFirstChild("LevelUp"), "LevelUpEffect", 3)
 
-			hookfunction(Death, function()
-			end)
-
-			hookfunction(LevelUp, function()
-			end)
-
-			hookfunction(Respawn, function()
-			end)
-
-			CameraShaker:Stop()
-		end
-	end
+            if Death and hookfunction then
+                pcall(function() hookfunction(Death, function() end) end)
+            end
+            if LevelUp and hookfunction then
+                pcall(function() hookfunction(LevelUp, function() end) end)
+            end
+            if Respawn and hookfunction then
+                pcall(function() hookfunction(Respawn, function() end) end)
+            end
+            if CameraShaker and CameraShaker.Stop then
+                pcall(function() CameraShaker:Stop() end)
+            end
+        end)
+    end
+end
 
 	round = function(arg)
 		return math.floor(arg + 0.5)
