@@ -363,6 +363,33 @@ if not RunService then
 	local lua2 = {}
 	print("[X25] Visuals.lua OK")
 	print("[X26] Carregando testers.lua via fn5...")
+	-- XENO: stuba QuantumThemeManager pra evitar HttpGet do testers (trava)
+	if not getgenv().QuantumThemeManager then
+		local _cor = Color3.fromRGB
+		local _ks = ColorSequenceKeypoint.new
+		local _cs = ColorSequence.new
+		local _theme = {
+			Body = _cor(15, 12, 24),
+			Accent = _cor(180, 120, 255),
+			AccentLight = _cor(216, 180, 254),
+			AccentDark = _cor(139, 92, 246),
+			Primary = _cor(22, 16, 36),
+			Lit = _cs({ _ks(0, _cor(160, 100, 255)), _ks(1, _cor(90, 40, 180)) }),
+			PreviewColors = { _cor(180, 120, 255), _cor(216, 180, 254), _cor(139, 92, 246) },
+			DisplayName = "Purple",
+		}
+		getgenv().QuantumThemeManager = {
+			Themes = {
+				Purple = _theme,
+				Crimson = _theme,
+				Ocean = _theme,
+				Emerald = _theme,
+				Sunset = _theme,
+			},
+			Current = nil,
+		}
+		print("[XENO] QuantumThemeManager stubado")
+	end
 	-- XENO: bypass fn5 (pcall + env diferente trava o testers)
 	local lua3 = (function()
 		print("[XENO] Baixando testers.lua direto...")
