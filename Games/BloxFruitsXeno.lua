@@ -21,34 +21,6 @@ if not getgenv().QuantumThemeManager then
 	print("[XENO] QuantumThemeManager stubado")
 end
 -- PRE-CARREGA TESTERS em task.spawn (yield permitido)
-print("[PRE] Carregando testers...")
-do
-	local _src = game:HttpGet("https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua")
-	print("[PRE] bytes:", #_src)
-	local _chunk = loadstring(_src)
-	print("[PRE] compilou:", type(_chunk))
-
-	if _chunk then
-		local _done, _result, _err = false, nil, nil
-		task.spawn(function()
-			local _ok, _res = pcall(_chunk)
-			if _ok then _done, _result = true, _res else _err = _res end
-		end)
-
-		local _inicio = tick()
-		while not _done and not _err and (tick() - _inicio) < 15 do
-			task.wait(0.1)
-		end
-
-		if _done then
-			print("[PRE] ✅ testers OK")
-			getgenv().QO_TestersResult = _result
-		else
-			warn("[PRE] ❌ falhou:", tostring(_err))
-			getgenv().QO_TestersResult = nil
-		end
-	end
-end
 local RunService = not game and game.GetService and game:GetService("RunService") or game.ClassName ~= "DataModel" or typeof and typeof(game.Players) ~= "Instance"
 
 if not RunService then
@@ -365,7 +337,7 @@ if not RunService then
 		return table.concat(tbl7)
 	end
 
-	local str3 = "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/"
+	local str3 = "https://cdn.jsdelivr.net/gh/FaelLara21/QuantumOnyx@main/"
 	local tbl6 = {}
 	local tbl7 = {}
 
@@ -405,7 +377,25 @@ if not RunService then
 
 		return nil
 	end
-
+		-- XENO: stub do QuantumThemeManager (evita HttpGet do flazhy no testers)
+	if not getgenv().QuantumThemeManager then
+		local _cor = Color3.fromRGB
+		local _ks = ColorSequenceKeypoint.new
+		local _cs = ColorSequence.new
+		local _theme = {
+			Body = _cor(15, 12, 24), Accent = _cor(180, 120, 255),
+			AccentLight = _cor(216, 180, 254), AccentDark = _cor(139, 92, 246),
+			Primary = _cor(22, 16, 36),
+			Lit = _cs({ _ks(0, _cor(160, 100, 255)), _ks(1, _cor(90, 40, 180)) }),
+			PreviewColors = { _cor(180, 120, 255), _cor(216, 180, 254), _cor(139, 92, 246) },
+			DisplayName = "Purple",
+		}
+		getgenv().QuantumThemeManager = {
+			Themes = { Purple = _theme, Crimson = _theme, Ocean = _theme, Emerald = _theme, Sunset = _theme },
+			Current = nil,
+		}
+		print("[XENO] QuantumThemeManager stubado")
+	end
 	print("[X22] Carregando Data.lua via fn5...")
 	local lua = fn5("Util/BloxFruitModule/Preload/Data.lua") or {}
 	print("[X23] Data.lua OK")
@@ -6739,7 +6729,7 @@ end
 		local tbl19 = {
 			OnAutoLoadScript = function()
 				if tbl.AutoLoadScriptonLoad then
-					local str5 = string.format(" task.wait(1) getgenv().Team = \"%s\" loadstring(game:HttpGet(\"https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/refs/heads/main/Games/BloxFruits.lua\"))() ", tbl.TeamSelectLoad or "Pirates")
+					local str5 = string.format(" task.wait(1) getgenv().Team = \"%s\" loadstring(game:HttpGet(\"https://cdn.jsdelivr.net/gh/FaelLara21/QuantumOnyx@main/Games/BloxFruits.lua\"))() ", tbl.TeamSelectLoad or "Pirates")
 
 					if not pcall(function()
 						syn.queue_on_teleport(str5)
@@ -14297,7 +14287,7 @@ end
 		tbl6:SendNotify("Quantum (INFO)", "Quantum Onyx Script is 100% Free and Keyless", 8)
 
 		pcall(function()
-			loadstring(game:HttpGet("https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/refs/heads/main/Util/BloxFruitModule/Preload/Weebo.lua"))()
+			loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/FaelLara21/QuantumOnyx@main/Util/BloxFruitModule/Preload/Weebo.lua"))()
 		end)
 	end)
 	-- Exposição para controle via terminal (opcional mas útil)
