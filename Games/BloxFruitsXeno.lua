@@ -3554,49 +3554,26 @@ Restock: %s
 	end
 
 	-- XENO: se testers falhou, stub em vez de fn5 (que trava com hooks)
-	local lua4 = lua3 or (function()
-		warn("[XENO] lua3 = nil, usando stub (testers falhou)")
-		local stub = {
-			Notification = { Notify = function() end, Init = function() end },
-			CreateWindow = function()
-				return {
-					AddTab = function() return { addSection = function() return {
-						addMenu = function() return {
-							addButton = function() end, addToggle = function() end,
-							addSlider = function() end, addDropdown = function() end,
-							addTextbox = function() end, addLabel = function() end,
-							addButtonGrid = function() end,
-						} end,
-						addSection = function() return {
-							addMenu = function() return {
-								addButton = function() end, addToggle = function() end,
-								addSlider = function() end, addDropdown = function() end,
-								addTextbox = function() end, addLabel = function() end,
-								addButtonGrid = function() end,
-							} end,
-						} end,
-					} end, addSection = function() return {
-						addMenu = function() return {
-							addButton = function() end, addToggle = function() end,
-							addSlider = function() end, addDropdown = function() end,
-							addTextbox = function() end, addLabel = function() end,
-							addButtonGrid = function() end,
-						} end,
-						addSection = function() return {
-							addMenu = function() return {
-								addButton = function() end, addToggle = function() end,
-								addSlider = function() end, addDropdown = function() end,
-								addTextbox = function() end, addLabel = function() end,
-								addButtonGrid = function() end,
-							} end,
-						} end,
-					} end },
-				}
+	-- XENO: stub chainable se testers falhou (sem funções aninhadas)
+	local function makeChainableStub()
+		local t = {}
+		return setmetatable(t, {
+			__index = function(tbl, k)
+				local f = function() return makeChainableStub() end
+				rawset(tbl, k, f)
+				return f
 			end,
-			DestroyGui = function() end,
-		}
-		return stub
-	end)()
+		})
+	end
+
+	local lua4 = lua3 or {
+		Notification = {
+			Notify = function() end,
+			Init = function() end,
+		},
+		CreateWindow = function() return makeChainableStub() end,
+		DestroyGui = function() end,
+	}
 	tbl6.SendNotify = function(arg, arg2, arg3, arg4, arg5, arg6)
 		pcall(function()
 			if lua4 and lua4.Notification and lua4.Notification.Notify then
