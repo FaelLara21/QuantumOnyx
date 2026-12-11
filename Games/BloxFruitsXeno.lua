@@ -1,4 +1,35 @@
 print("[X1] Script iniciou")
+-- ═══════════════════════════════════════════════════════
+-- PRE-CARREGA TESTERS ANTES DE QUALQUER HOOK
+-- Os hooks (namecall, hookfunction) travam loadstring
+-- ═══════════════════════════════════════════════════════
+print("[PRE] Pré-carregando testers (antes dos hooks)...")
+getgenv().QO_TestersResult = (function()
+    local ok, src = pcall(game.HttpGet, game,
+        "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua")
+    if not ok or not src or #src == 0 then
+        warn("[PRE] HttpGet falhou: " .. tostring(src))
+        return nil
+    end
+    print("[PRE] bytes:", #src)
+
+    local t = tick()
+    local chunk, err = pcall(loadstring, src)
+    print("[PRE] loadstring em", string.format("%.3fs", tick() - t))
+
+    if not chunk then
+        warn("[PRE] Compilação falhou: " .. tostring(err))
+        return nil
+    end
+
+    local ok2, result = pcall(chunk)
+    if not ok2 then
+        warn("[PRE] Execução falhou: " .. tostring(result))
+        return nil
+    end
+    print("[PRE] ✅ testers OK | CreateWindow:", type(result and result.CreateWindow))
+    return result
+end)()
 local RunService = not game and game.GetService and game:GetService("RunService") or game.ClassName ~= "DataModel" or typeof and typeof(game.Players) ~= "Instance"
 
 if not RunService then
@@ -391,13 +422,7 @@ if not RunService then
 		print("[XENO] QuantumThemeManager stubado")
 	end
 	-- XENO: bypass fn5 com debug granular
-	local lua3 = (function()
-		print("[XENO] Baixando testers.lua direto...")
-		local ok, src = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua?nocache=" .. tostring(tick()))
-		if not ok or not src or #src == 0 then
-			warn("[XENO] HttpGet falhou: " .. tostring(src))
-			return nil
-		end
+	local lua3 = getgenv().QO_TestersResult
 		print("[XENO] testers baixado: " .. #src .. " bytes")
 		
 		-- ═══ DIAGNÓSTICO: confirma que o src está limpo ═══
