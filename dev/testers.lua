@@ -11212,8 +11212,3 @@ Note: Key details will appear here later.]], str5, tostring(v3 or v2 and "Option
 	tbl2.destroyGui = tbl2.DestroyGui
 	return tbl2
 end
-
-while true do
-	task.wait()
-	warn("stop skidding - flazhy")
-end

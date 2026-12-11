@@ -363,7 +363,29 @@ if not RunService then
 	local lua2 = {}
 	print("[X25] Visuals.lua OK")
 	print("[X26] Carregando testers.lua via fn5...")
-	local lua3 = fn5("dev/testers.lua")
+	-- XENO: bypass fn5 (pcall + env diferente trava o testers)
+	local lua3 = (function()
+		print("[XENO] Baixando testers.lua direto...")
+		local ok, src = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua?nocache=" .. tostring(tick()))
+		if not ok or not src or #src == 0 then
+			warn("[XENO] HttpGet testers falhou: " .. tostring(src))
+			return nil
+		end
+		print("[XENO] testers baixado: " .. #src .. " bytes")
+		local chunk, err = loadstring(src)
+		if not chunk then
+			warn("[XENO] Compilação testers falhou: " .. tostring(err))
+			return nil
+		end
+		print("[XENO] testers compilado OK, executando...")
+		local ok2, result = pcall(chunk)
+		if not ok2 then
+			warn("[XENO] Execução testers falhou: " .. tostring(result))
+			return nil
+		end
+		print("[XENO] testers executado OK, retornou: " .. type(result))
+		return result
+	end)()
 	print("[X27] testers.lua OK")
 	local materialEnemies = lua.MaterialEnemies
 	local quests = lua.QUESTS
