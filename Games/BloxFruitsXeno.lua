@@ -360,7 +360,7 @@ if not RunService then
 	local lua = fn5("Util/BloxFruitModule/Preload/Data.lua") or {}
 	print("[X23] Data.lua OK")
 	print("[X24] Carregando Visuals.lua via fn5...")
-	local lua2 = fn5("Util/BloxFruitModule/Preload/Visuals.lua") or {}
+	local lua2 = {}
 	print("[X25] Visuals.lua OK")
 	print("[X26] Carregando testers.lua via fn5...")
 	local lua3 = fn5("dev/testers.lua")
