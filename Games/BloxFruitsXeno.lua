@@ -210,40 +210,30 @@ if not RunService then
 	local modules = v4:WaitForChild("Modules")
 	local net = modules:WaitForChild("Net")
 	tbl2.Remotes = { Remotes = remotes, CommF_ = commF, CommE = commE, Modules = modules, Net = net }
-		-- ============================================================
-	-- XENO COMPATIBILITY LAYER
-	-- require() trava no Xeno, então usamos safeRequire com timeout
-	-- e stubs para os módulos que não conseguirem carregar
-	-- ============================================================
+	-- XENO: não tenta require, retorna nil direto
+	local XENO_MODE = true  -- Xeno não suporta require, forçamos stubs
 
 	local function safeRequire(module, name, timeoutSec)
-		timeoutSec = timeoutSec or 3
-		if not module then
-			warn("[safeRequire] " .. name .. ": módulo não existe")
-			return nil
+		if XENO_MODE then
+			return nil  -- pula direto, não toca em require
 		end
+		-- código normal (nunca executa no Xeno)
+		timeoutSec = timeoutSec or 3
+		if not module then return nil end
 		local result, done = nil, false
 		task.spawn(function()
 			local ok, res = pcall(require, module)
-			if ok then
-				result = res
-			else
-				warn("[safeRequire] " .. name .. ": " .. tostring(res))
-			end
+			if ok then result = res end
 			done = true
 		end)
 		local start = tick()
 		while not done and (tick() - start) < timeoutSec do
 			task.wait(0.1)
 		end
-		if not done then
-			warn("[safeRequire] " .. name .. ": TIMEOUT (require travou)")
-			return nil
-		end
 		return result
 	end
 
-	-- Stubs que substituem os módulos faltantes
+		-- Stubs para Xeno (módulos que não carregam)
 	local Stubs = {
 		GuideModule = { Data = { QuestData = nil, NPCList = {}, LastClosestNPC = nil }, ChangeQuest = function() end },
 		GetWaterHeight = function(pos) return 0 end,
@@ -253,20 +243,13 @@ if not RunService then
 		CombatUtil = { GetMovesetAnimCache = function() return {} end, GetWeaponName = function() return "" end, GetPureWeaponName = function() return "" end, GetWeaponData = function() return { Moveset = { Basic = {"a"} } } end, CanAttack = function() return true end },
 		CombatController = { Attack = function() end },
 		Raids = { raids = {}, advancedRaids = {} },
-		CameraShaker = { Stop = function() end },
 	}
+
 	local GuideModule = safeRequire(v4:WaitForChild("GuideModule", 5), "GuideModule", 3) or Stubs.GuideModule
 	local GetWaterHeightAtLocation = safeRequire(v4.Util:WaitForChild("GetWaterHeightAtLocation", 5), "GetWaterHeight", 3) or Stubs.GetWaterHeight
 	local DangerDistance = safeRequire(v4:WaitForChild("DangerDistance", 5), "DangerDistance", 3) or Stubs.DangerDistance
 	local Net = safeRequire(game.ReplicatedStorage.Modules:WaitForChild("Net", 5), "Net", 3) or Stubs.Net
 	local ItemConfig = safeRequire(game.ReplicatedStorage:WaitForChild("ItemConfig", 5), "ItemConfig", 3) or Stubs.ItemConfig
-
-	local CombatUtil = safeRequire(v4.Modules:WaitForChild("CombatUtil", 5), "CombatUtil", 3)
-	if CombatUtil and CombatUtil.CanAttack and hookfunction then
-		pcall(function()
-			hookfunction(CombatUtil.CanAttack, function() return true end)
-		end)
-	end
 
 	tbl2.Modules = {
 		GuideModule = GuideModule,
@@ -1667,7 +1650,7 @@ if not RunService then
 		local validator2 = remotes:WaitForChild("Validator2")
 		local reRegisterAttack = net:WaitForChild("RE/RegisterAttack")
 		local reShootGunEvent = net:FindFirstChild("RE/ShootGunEvent")
-		local RegisterHit = require(v4.Modules.Net):RemoteEvent("RegisterHit", true)
+		local RegisterHit = nil  -- XENO: FastAttack desabilitado, cai no Legit Attack
 
 		local ok, result = pcall(function()
 			return getupvalue(CombatController.Attack, 9)
@@ -3072,7 +3055,7 @@ Restock: %s
 		}
 
 		tbl8.GetLowestFruit = function()
-			local Net2 = require(v4.Modules.Net)
+			local Net2 = Stubs.Net  -- XENO: usa stub
 
 			local ok, result = pcall(function()
 				return Net2:RemoteFunction("GetAllItemValues"):InvokeServer()
@@ -7484,11 +7467,15 @@ end
 		end
 
 		tbl19.OpenNormalFruitShop = function()
-			require(v4.Controllers.UI.FruitShop):Open()
+			-- XENO: OpenNormalFruitShop desabilitado
+			pcall(function()
+				v18.PlayerGui.Main.FruitShop.Visible = true
+			end)
 		end
 
 		tbl19.OpenAdvFruitShop = function()
-			require(v4.Controllers.UI.FruitShop):Open("AdvancedFruitDealer")
+			-- XENO: OpenAdvFruitShop desabilitado
+			warn("[XENO] OpenAdvFruitShop desabilitado")
 		end
 
 		tbl19.GetFruitSpawnStatus = function()
@@ -9050,7 +9037,7 @@ end
 						return v22(arg, arg2, ...)
 					end)
 
-					require(v4.Util.CameraShaker):Stop()
+					-- XENO: CameraShaker desabilitado (sem require)
 				end
 			elseif v22 then
 				hookfunction(task.delay, v22)
