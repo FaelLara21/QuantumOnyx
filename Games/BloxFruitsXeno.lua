@@ -390,28 +390,77 @@ if not RunService then
 		}
 		print("[XENO] QuantumThemeManager stubado")
 	end
-	-- XENO: bypass fn5 (pcall + env diferente trava o testers)
+	-- XENO: bypass fn5 com debug granular
 	local lua3 = (function()
 		print("[XENO] Baixando testers.lua direto...")
 		local ok, src = pcall(game.HttpGet, game, "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua?nocache=" .. tostring(tick()))
 		if not ok or not src or #src == 0 then
-			warn("[XENO] HttpGet testers falhou: " .. tostring(src))
+			warn("[XENO] HttpGet falhou: " .. tostring(src))
 			return nil
 		end
 		print("[XENO] testers baixado: " .. #src .. " bytes")
+		
+		-- ═══ DIAGNÓSTICO: confirma que o src está limpo ═══
+		local ultimos = src:sub(-200)
+		print("[XENO] Últimos 200 chars do src:")
+		print(ultimos)
+		local tem_while_true = ultimos:find("while true")
+		if tem_while_true then
+			warn("[XENO] ⚠️ while true ENCONTRADO no final do src baixado")
+			warn("[XENO] ⚠️ Push não foi feito OU cache do raw está servindo versão antiga")
+		else
+			print("[XENO] ✅ src sem while true no final")
+		end
+		
+		print("[XENO] Compilando com loadstring...")
+		local t_inicio = tick()
 		local chunk, err = loadstring(src)
+		local t_fim = tick()
+		
 		if not chunk then
-			warn("[XENO] Compilação testers falhou: " .. tostring(err))
+			warn("[XENO] Compilação falhou em " .. string.format("%.2fs", t_fim - t_inicio) .. ": " .. tostring(err))
 			return nil
 		end
-		print("[XENO] testers compilado OK, executando...")
-		local ok2, result = pcall(chunk)
-		if not ok2 then
-			warn("[XENO] Execução testers falhou: " .. tostring(result))
+		print("[XENO] Compilado OK em " .. string.format("%.2fs", t_fim - t_inicio))
+		
+		print("[XENO] Executando chunk...")
+		t_inicio = tick()
+		
+		-- Executa em thread separada pra detectar hang
+		local done = false
+		local resultado = nil
+		local erro = nil
+		
+		task.spawn(function()
+			local ok2, res = pcall(chunk)
+			if ok2 then
+				resultado = res
+			else
+				erro = res
+			end
+			done = true
+		end)
+		
+		local inicio_wait = tick()
+		while not done and (tick() - inicio_wait) < 10 do
+			task.wait(0.1)
+		end
+		
+		if not done then
+			warn("[XENO] ❌ TIMEOUT (10s): chunk() travou na execução")
+			warn("[XENO] Causa provável: while true no final, ou loop interno")
 			return nil
 		end
-		print("[XENO] testers executado OK, retornou: " .. type(result))
-		return result
+		
+		if erro then
+			warn("[XENO] Erro na execução: " .. tostring(erro))
+			return nil
+		end
+		
+		print("[XENO] Executado em " .. string.format("%.2fs", tick() - t_inicio))
+		print("[XENO] Retornou: " .. type(resultado))
+		print("[XENO] CreateWindow: " .. type(resultado and resultado.CreateWindow))
+		return resultado
 	end)()
 	print("[X27] testers.lua OK")
 	local materialEnemies = lua.MaterialEnemies
