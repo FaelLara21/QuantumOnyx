@@ -348,11 +348,18 @@ if not RunService then
 			return tbl7[v19]
 		end
 
-		if arg then
-			for i = 1, n do
-				local ok, result = pcall(function()
-					local response = game:HttpGet(str3 .. arg)
+		if not arg then
+			return nil
+		end
 
+		for i = 1, n do
+			print("[fn5] Baixando " .. tostring(arg) .. " (tentativa " .. i .. "/" .. n .. ")...")
+			local done, result, erro = false, nil, nil
+			local t_inicio = tick()
+
+			task.spawn(function()
+				local ok, res = pcall(function()
+					local response = game:HttpGet(str3 .. arg)
 					if response and #response > 0 and not response:sub(1, 20):find("404") and not response:find("404: Not Found", 1, true) then
 						local chunk = loadstring(response)
 						if chunk then
@@ -360,21 +367,36 @@ if not RunService then
 						end
 					end
 				end)
-
-				if ok and result ~= nil then
-					if v19 then
-						tbl7[v19] = result
-					end
-
-					return result
+				if ok then
+					result = res
+				else
+					erro = res
 				end
+				done = true
+			end)
 
-				if i < n then
-					task.wait(0.3)
+			while not done and (tick() - t_inicio) < 15 do
+				task.wait(0.1)
+			end
+
+			if not done then
+				warn("[fn5] TIMEOUT 15s em " .. tostring(arg))
+			elseif erro then
+				warn("[fn5] Erro em " .. tostring(arg) .. ": " .. tostring(erro))
+			elseif result ~= nil then
+				print("[fn5] OK " .. tostring(arg) .. " em " .. string.format("%.2fs", tick() - t_inicio))
+				if v19 then
+					tbl7[v19] = result
 				end
+				return result
+			end
+
+			if i < n then
+				task.wait(0.3)
 			end
 		end
 
+		warn("[fn5] FALHOU " .. tostring(arg) .. " após " .. n .. " tentativas")
 		return nil
 	end
 		-- XENO: stub do QuantumThemeManager (evita HttpGet do flazhy no testers)
