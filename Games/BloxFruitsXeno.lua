@@ -1,7 +1,26 @@
 print("[X1] Script iniciou")
--- ═══════════════════════════════════════════════════════
--- PRE-CARREGA TESTERS em task.spawn (igual console que funcionou)
--- ═══════════════════════════════════════════════════════
+-- Stub do QuantumThemeManager (evita HttpGet do flazhy)
+if not getgenv().QuantumThemeManager then
+	local _cor = Color3.fromRGB
+	local _ks = ColorSequenceKeypoint.new
+	local _cs = ColorSequence.new
+	local _theme = {
+		Body = _cor(15, 12, 24),
+		Accent = _cor(180, 120, 255),
+		AccentLight = _cor(216, 180, 254),
+		AccentDark = _cor(139, 92, 246),
+		Primary = _cor(22, 16, 36),
+		Lit = _cs({ _ks(0, _cor(160, 100, 255)), _ks(1, _cor(90, 40, 180)) }),
+		PreviewColors = { _cor(180, 120, 255), _cor(216, 180, 254), _cor(139, 92, 246) },
+		DisplayName = "Purple",
+	}
+	getgenv().QuantumThemeManager = {
+		Themes = { Purple = _theme, Crimson = _theme, Ocean = _theme, Emerald = _theme, Sunset = _theme },
+		Current = nil,
+	}
+	print("[XENO] QuantumThemeManager stubado")
+end
+-- PRE-CARREGA TESTERS em task.spawn (yield permitido)
 print("[PRE] Carregando testers...")
 do
 	local _src = game:HttpGet("https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua")
@@ -22,14 +41,12 @@ do
 		end
 
 		if _done then
-			print("[PRE] ✅ testers OK | CreateWindow:", type(_result and _result.CreateWindow))
+			print("[PRE] ✅ testers OK")
 			getgenv().QO_TestersResult = _result
 		else
 			warn("[PRE] ❌ falhou:", tostring(_err))
 			getgenv().QO_TestersResult = nil
 		end
-	else
-		warn("[PRE] compilação falhou")
 	end
 end
 local RunService = not game and game.GetService and game:GetService("RunService") or game.ClassName ~= "DataModel" or typeof and typeof(game.Players) ~= "Instance"
@@ -396,33 +413,6 @@ if not RunService then
 	local lua2 = {}
 	print("[X25] Visuals.lua OK")
 	print("[X26] Carregando testers.lua via fn5...")
-	-- XENO: stuba QuantumThemeManager pra evitar HttpGet do testers (trava)
-	if not getgenv().QuantumThemeManager then
-		local _cor = Color3.fromRGB
-		local _ks = ColorSequenceKeypoint.new
-		local _cs = ColorSequence.new
-		local _theme = {
-			Body = _cor(15, 12, 24),
-			Accent = _cor(180, 120, 255),
-			AccentLight = _cor(216, 180, 254),
-			AccentDark = _cor(139, 92, 246),
-			Primary = _cor(22, 16, 36),
-			Lit = _cs({ _ks(0, _cor(160, 100, 255)), _ks(1, _cor(90, 40, 180)) }),
-			PreviewColors = { _cor(180, 120, 255), _cor(216, 180, 254), _cor(139, 92, 246) },
-			DisplayName = "Purple",
-		}
-		getgenv().QuantumThemeManager = {
-			Themes = {
-				Purple = _theme,
-				Crimson = _theme,
-				Ocean = _theme,
-				Emerald = _theme,
-				Sunset = _theme,
-			},
-			Current = nil,
-		}
-		print("[XENO] QuantumThemeManager stubado")
-	end
 	-- XENO: bypass fn5 com debug granular
 	local lua3 = getgenv().QO_TestersResult
 	print("[X27] testers.lua OK")
