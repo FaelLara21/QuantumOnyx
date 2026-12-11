@@ -29,24 +29,6 @@ end
 
 if not RunService then
 	print("[X2] Entrou no bloco RunService")
-		-- ═══════════════════════════════════════════════════════════
-	-- XENO FIX: carrega Data.lua ANTES dos WaitForChild
-	-- O thread do script corrompe após ~20 yields (bug do Xeno)
-	-- Movendo o loadstring pra thread limpa (yield #1), funciona
-	-- ═══════════════════════════════════════════════════════════
-	print("[X2.1] Pre-loading Data.lua (thread limpa)...")
-	local _dataUrl = "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/Util/BloxFruitModule/Preload/Data.lua"
-	local _dataSrc = game:HttpGet(_dataUrl)
-	print("[X2.2] bytes:", #_dataSrc)
-	local _dataChunk, _dataErr = loadstring(_dataSrc)
-	print("[X2.3] compilou:", type(_dataChunk), "| err:", tostring(_dataErr))
-	if _dataChunk then
-		getgenv().QO_DataLua = _dataChunk()
-		print("[X2.4] Data.lua OK:", type(getgenv().QO_DataLua))
-	else
-		getgenv().QO_DataLua = {}
-	end
-	-- ═══════════════════════════════════════════════════════════
 	local fn = cloneref or function(arg)
 		return arg
 	end
@@ -91,6 +73,27 @@ if not RunService then
 		task.wait()
 	until v.LocalPlayer.PlayerGui:FindFirstChild("Main")
 	print("[X7] Main OK")
+
+    -- ═══════════════════════════════════════════════════════════
+    -- XENO FIX: pre-load Data.lua (thread ainda limpa, só 3 yields)
+    -- Depois de X21 serão ~20 yields e o loadstring trava
+    -- ═══════════════════════════════════════════════════════════
+    print("[X7.1] Pre-loading Data.lua...")
+    local _dataSrc = game:HttpGet("https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/Util/BloxFruitModule/Preload/Data.lua")
+    print("[X7.2] bytes:", #_dataSrc)
+    local _dataChunk, _dataErr = loadstring(_dataSrc)
+    print("[X7.3] compilou:", type(_dataChunk), "| err:", tostring(_dataErr))
+    if _dataChunk then
+        getgenv().QO_DataLua = _dataChunk()
+        print("[X7.4] Data.lua OK:", type(getgenv().QO_DataLua))
+    else
+        getgenv().QO_DataLua = {}
+    end
+
+    print("[X8] Verificando guard QuantumOnyxActive")
+    if getgenv().QuantumOnyxActive then
+        return print("already running")
+    end
 
 	print("[X8] Verificando guard QuantumOnyxActive")
 	if getgenv().QuantumOnyxActive then
