@@ -216,11 +216,17 @@ if not RunService then
 		Sea_3 = flag3,
 	}
 
+	print("[X16] Carregando Remotes...")
 	local remotes = v4:WaitForChild("Remotes")
+	print("[X17] Remotes OK")
 	local commF = remotes:WaitForChild("CommF_")
+	print("[X18] CommF_ OK")
 	local commE = v4.Remotes.CommE
+	print("[X19] CommE OK")
 	local modules = v4:WaitForChild("Modules")
+	print("[X20] Modules OK")
 	local net = modules:WaitForChild("Net")
+	print("[X21] Net OK")
 	tbl2.Remotes = { Remotes = remotes, CommF_ = commF, CommE = commE, Modules = modules, Net = net }
 	-- XENO: não tenta require, retorna nil direto
 	local XENO_MODE = true  -- Xeno não suporta require, forçamos stubs
@@ -350,9 +356,15 @@ if not RunService then
 		return nil
 	end
 
+	print("[X22] Carregando Data.lua via fn5...")
 	local lua = fn5("Util/BloxFruitModule/Preload/Data.lua") or {}
+	print("[X23] Data.lua OK")
+	print("[X24] Carregando Visuals.lua via fn5...")
 	local lua2 = fn5("Util/BloxFruitModule/Preload/Visuals.lua") or {}
+	print("[X25] Visuals.lua OK")
+	print("[X26] Carregando testers.lua via fn5...")
 	local lua3 = fn5("dev/testers.lua")
+	print("[X27] testers.lua OK")
 	local materialEnemies = lua.MaterialEnemies
 	local quests = lua.QUESTS
 	local bossList = lua.BossList
@@ -1611,7 +1623,9 @@ if not RunService then
 		return tbl8
 	end
 
+	print("[X28] Construindo TweenManager (fn7)...")
 	tbl6.TweenManager = fn7()
+	print("[X29] TweenManager OK")
 	local tweenManager = tbl6.TweenManager
 
 	local function fn8(arg)
@@ -2310,7 +2324,9 @@ if not RunService then
 		end }))
 	end
 
+	print("[X30] Construindo FastAttack (fn9)...")
 	tbl6.FastAttack = fn9()
+	print("[X31] FastAttack OK")
 	local fastAttack = tbl6.FastAttack
 	local shootGun = fastAttack.ShootGun
 	local customShoot = fastAttack.CustomShoot
@@ -3187,7 +3203,9 @@ Restock: %s
 		return tbl8
 	end
 
+	print("[X32] Construindo Utilities (fn11)...")
 	tbl6.Utilities = fn11()
+	print("[X33] Utilities OK")
 	local utilities = tbl6.Utilities
 
 	HasActiveQuest = function()
@@ -5729,7 +5747,9 @@ end
 		return tbl14
 	end
 
+	print("[X34] Construindo GameData (fn23)...")
 	tbl6.GameData = fn23()
+	print("[X35] GameData OK")
 	local gameData = tbl6.GameData
 
 	local function fn24()
@@ -6019,7 +6039,9 @@ end
 		return tbl13
 	end
 
+	print("[X36] Construindo SubFunction (fn24)...")
 	tbl6.SubFunction = fn24()
+	print("[X37] SubFunction OK")
 	local subFunction = tbl6.SubFunction
 	tbl6.Functions = tbl6.Functions or {}
 	tbl6.Loops = tbl6.Loops or {}
@@ -14172,9 +14194,16 @@ end
 		print(string.format("[Quantum Onyx] %s initialized in %.4fs", arg, tick() - now))
 	end
 
+	print("[X38] Rodando CoreSetup...")
 	fn25("CoreSetup")
+	print("[X39] CoreSetup OK")
+	print("[X40] Rodando CombatHooks...")
 	fn25("CombatHooks")
+	print("[X41] CombatHooks OK")
+	print("[X42] Rodando RuntimeServices...")
 	fn25("RuntimeServices")
+	print("[X43] RuntimeServices OK")
+	print("[X44] Rodando LoadLibrary em spawn...")
 	task.spawn(fn25, "LoadLibrary")
 
 	task.spawn(function()
@@ -14202,7 +14231,9 @@ end
 		end)
 	end)
 	-- Exposição para controle via terminal (opcional mas útil)
+	print("[X45] Expondo QO...")
 	getgenv().QO = tbl6
+	print("[X46] QO exposto, terminando")
 	getgenv().QOFlags = tbl
 	getgenv().QOTween = tweenManager
 	getgenv().QOUtils = utilities
