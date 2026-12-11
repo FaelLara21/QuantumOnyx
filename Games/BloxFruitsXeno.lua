@@ -337,7 +337,7 @@ if not RunService then
 		return table.concat(tbl7)
 	end
 
-	local str3 = "https://cdn.jsdelivr.net/gh/FaelLara21/QuantumOnyx@main/"
+	local str3 = "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/"
 	local tbl6 = {}
 	local tbl7 = {}
 
