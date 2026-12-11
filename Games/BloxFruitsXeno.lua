@@ -342,62 +342,45 @@ if not RunService then
 	local tbl7 = {}
 
 	local function fn5(arg, arg2)
-		local n = arg2 or 2
 		local v19 = arg
 		if v19 and tbl7[v19] then
 			return tbl7[v19]
 		end
+		if not arg then return nil end
 
-		if not arg then
+		print("[fn5] HttpGet: " .. tostring(arg))
+		local ok, response = pcall(game.HttpGet, game, str3 .. arg)
+		print("[fn5] pcall retornou. ok:", ok, "| tipo:", type(response))
+
+		if not ok then
+			warn("[fn5] erro: " .. tostring(response))
+			return nil
+		end
+		if not response or #response == 0 then
+			warn("[fn5] response vazio")
 			return nil
 		end
 
-		for i = 1, n do
-			print("[fn5] Baixando " .. tostring(arg) .. " (tentativa " .. i .. "/" .. n .. ")...")
-			local done, result, erro = false, nil, nil
-			local t_inicio = tick()
+		print("[fn5] bytes:", #response)
+		local chunk, err = loadstring(response)
+		print("[fn5] compilou:", type(chunk), "| err:", tostring(err))
 
-			task.spawn(function()
-				local ok, res = pcall(function()
-					local response = game:HttpGet(str3 .. arg)
-					if response and #response > 0 and not response:sub(1, 20):find("404") and not response:find("404: Not Found", 1, true) then
-						local chunk = loadstring(response)
-						if chunk then
-							return chunk()
-						end
-					end
-				end)
-				if ok then
-					result = res
-				else
-					erro = res
-				end
-				done = true
-			end)
-
-			while not done and (tick() - t_inicio) < 15 do
-				task.wait(0.1)
-			end
-
-			if not done then
-				warn("[fn5] TIMEOUT 15s em " .. tostring(arg))
-			elseif erro then
-				warn("[fn5] Erro em " .. tostring(arg) .. ": " .. tostring(erro))
-			elseif result ~= nil then
-				print("[fn5] OK " .. tostring(arg) .. " em " .. string.format("%.2fs", tick() - t_inicio))
-				if v19 then
-					tbl7[v19] = result
-				end
-				return result
-			end
-
-			if i < n then
-				task.wait(0.3)
-			end
+		if not chunk then
+			return nil
 		end
 
-		warn("[fn5] FALHOU " .. tostring(arg) .. " após " .. n .. " tentativas")
-		return nil
+		local ok2, result = pcall(chunk)
+		print("[fn5] executou. ok:", ok2, "| tipo:", type(result))
+
+		if not ok2 then
+			warn("[fn5] erro exec: " .. tostring(result))
+			return nil
+		end
+
+		if v19 then
+			tbl7[v19] = result
+		end
+		return result
 	end
 		-- XENO: stub do QuantumThemeManager (evita HttpGet do flazhy no testers)
 	if not getgenv().QuantumThemeManager then
