@@ -1,3 +1,4 @@
+print("[X1] Script iniciou")
 local RunService = not game and game.GetService and game:GetService("RunService") or game.ClassName ~= "DataModel" or typeof and typeof(game.Players) ~= "Instance"
 
 if not RunService then
@@ -5,10 +6,11 @@ if not RunService then
 end
 
 if not RunService then
+	print("[X2] Entrou no bloco RunService")
 	local fn = cloneref or function(arg)
 		return arg
 	end
-
+	print("[X3] Esperando DataLoaded...")
 	while true do
 		task.wait()
 		if not (game:IsLoaded() and game.Players.LocalPlayer:FindFirstChild("DataLoaded")) then
@@ -19,11 +21,11 @@ if not RunService then
 
 	local v = fn(game:GetService("Players"))
 
+	print("[X5] Verificando Main (minimal)...")
 	if v.LocalPlayer.PlayerGui:FindFirstChild("Main (minimal)") then
 		if not getgenv().Team or getgenv().Team == "" then
 			getgenv().Team = "Pirates"
 		end
-
 		local container = v.LocalPlayer.PlayerGui["Main (minimal)"]:WaitForChild("ChooseTeam"):WaitForChild("Container")
 		local textButton = nil
 
@@ -43,15 +45,19 @@ if not RunService then
 			until not v.LocalPlayer.PlayerGui:FindFirstChild("Main (minimal)")
 		end
 	end
+	print("[X6] Passou do Main (minimal)")
 
 	repeat
 		task.wait()
 	until v.LocalPlayer.PlayerGui:FindFirstChild("Main")
+	print("[X7] Main OK")
 
+	print("[X8] Verificando guard QuantumOnyxActive")
 	if getgenv().QuantumOnyxActive then
 		return print("already running")
 	end
 	getgenv().QuantumOnyxActive = true
+	print("[X9] Guard OK, começando inicialização")
 	local request_ = nil
 
 	if syn and syn.request then
@@ -149,10 +155,14 @@ if not RunService then
 	local obj3 = setmetatable({}, { __mode = "k" })
 	local localPlayer = v3.LocalPlayer
 	local v18 = localPlayer
+	print("[X10] Carregando personagem...")
 	local character = localPlayer.Character or localPlayer.CharacterAdded:Wait()
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	local humanoidRootPart = character:WaitForChild("HumanoidRootPart", 10)
+	print("[X11] Personagem OK")
+	print("[X12] Carregando Data...")
 	local data = localPlayer:WaitForChild("Data")
+	print("[X13] Data OK")
 	local level = data:WaitForChild("Level")
 	local fragments = data:WaitForChild("Fragments")
 	local beli = data:WaitForChild("Beli")
@@ -181,11 +191,13 @@ if not RunService then
 		tbl2.Player.HumanoidRootPart = humanoidRootPart
 	end)
 
+	print("[X14] Carregando World objects...")
 	local enemies = v2:WaitForChild("Enemies")
 	local seaBeasts = v2:WaitForChild("SeaBeasts")
 	local boats = v2:WaitForChild("Boats")
 	local map = v2:WaitForChild("Map")
 	local worldOrigin = v2:WaitForChild("_WorldOrigin")
+	print("[X15] World objects OK")
 	local attribute = v2:GetAttribute("MAP")
 	local flag = attribute == "Sea1"
 	local flag2 = attribute == "Sea2"
