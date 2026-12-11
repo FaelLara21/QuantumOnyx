@@ -1,35 +1,37 @@
 print("[X1] Script iniciou")
 -- ═══════════════════════════════════════════════════════
--- PRE-CARREGA TESTERS ANTES DE QUALQUER HOOK
--- Os hooks (namecall, hookfunction) travam loadstring
+-- PRE-CARREGA TESTERS em task.spawn (igual console que funcionou)
 -- ═══════════════════════════════════════════════════════
-print("[PRE] Pré-carregando testers (antes dos hooks)...")
-getgenv().QO_TestersResult = (function()
-    local ok, src = pcall(game.HttpGet, game,
-        "https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua")
-    if not ok or not src or #src == 0 then
-        warn("[PRE] HttpGet falhou: " .. tostring(src))
-        return nil
-    end
-    print("[PRE] bytes:", #src)
+print("[PRE] Carregando testers...")
+do
+	local _src = game:HttpGet("https://raw.githubusercontent.com/FaelLara21/QuantumOnyx/main/dev/testers.lua")
+	print("[PRE] bytes:", #_src)
+	local _chunk = loadstring(_src)
+	print("[PRE] compilou:", type(_chunk))
 
-    local t = tick()
-    local chunk, err = pcall(loadstring, src)
-    print("[PRE] loadstring em", string.format("%.3fs", tick() - t))
+	if _chunk then
+		local _done, _result, _err = false, nil, nil
+		task.spawn(function()
+			local _ok, _res = pcall(_chunk)
+			if _ok then _done, _result = true, _res else _err = _res end
+		end)
 
-    if not chunk then
-        warn("[PRE] Compilação falhou: " .. tostring(err))
-        return nil
-    end
+		local _inicio = tick()
+		while not _done and not _err and (tick() - _inicio) < 15 do
+			task.wait(0.1)
+		end
 
-    local ok2, result = pcall(chunk)
-    if not ok2 then
-        warn("[PRE] Execução falhou: " .. tostring(result))
-        return nil
-    end
-    print("[PRE] ✅ testers OK | CreateWindow:", type(result and result.CreateWindow))
-    return result
-end)()
+		if _done then
+			print("[PRE] ✅ testers OK | CreateWindow:", type(_result and _result.CreateWindow))
+			getgenv().QO_TestersResult = _result
+		else
+			warn("[PRE] ❌ falhou:", tostring(_err))
+			getgenv().QO_TestersResult = nil
+		end
+	else
+		warn("[PRE] compilação falhou")
+	end
+end
 local RunService = not game and game.GetService and game:GetService("RunService") or game.ClassName ~= "DataModel" or typeof and typeof(game.Players) ~= "Instance"
 
 if not RunService then
