@@ -11055,27 +11055,30 @@ Note: Key details will appear here later.]], str5, tostring(v3 or v2 and "Option
 					end
 
 					if exitTo == 1 then
-						local tbl17 = {}
-
-						for _, child in ipairs(v21.scrollFrame:GetChildren()) do
-							if child.Name == "SectionScroll" then
-								table.insert(tbl17, child)
-							end
-						end
-
-						local v21 = tbl17[2] or tbl17[1]
-
-						if v21 then
-							innerSection = create("Frame", {
-								Name = "FavHost",
-								BackgroundTransparency = 1,
-								Size = UDim2.new(1, -10, 0, 0),
-								AutomaticSize = Enum.AutomaticSize.Y,
-								Children = {
-									create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
-								},
-							}, v21)
-						end
+					    local tbl17 = {}
+					    local mainScroll = v21 and v21.scrollFrame
+					
+					    if mainScroll then
+					        for _, child in ipairs(mainScroll:GetChildren()) do
+					            if child.Name == "SectionScroll" then
+					                table.insert(tbl17, child)
+					            end
+					        end
+					    end
+					
+					    local sectionHost = tbl17[2] or tbl17[1]
+					
+					    if sectionHost then
+					        innerSection = create("Frame", {
+					            Name = "FavHost",
+					            BackgroundTransparency = 1,
+					            Size = UDim2.new(1, -10, 0, 0),
+					            AutomaticSize = Enum.AutomaticSize.Y,
+					            Children = {
+					                create("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+					            },
+					        }, sectionHost)
+					    end
 					end
 				end
 
