@@ -3196,6 +3196,10 @@ Restock: %s
                        or text:match("^%a+%s+%d+%s+(.+)$")
             if match then
                 match = match:gsub("%s+$", "")
+                local singular = match:gsub("s$", "")
+                if singular ~= "" and #singular >= 3 then
+                    match = singular
+                end
                 return match
             end
         end
