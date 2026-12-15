@@ -11018,7 +11018,7 @@ if not RunService then
 			local v18 = Main:addSection()
 			local v19 = Main:addSection()
 			v18:addMenu("Information"):addLabel("Script Information", string.format("Hub: %s Project\nGame: %s\nAccount: %s\nStatus: %s", title, tostring(subtitle), localPlayer and localPlayer.Name or "Unknown", str4))
-			local v20
+			local v20 = v19:addMenu("Key Information")
 
 			v20:addLabel("Key Information", string.format([[Key Status: %s
 Key Mode: %s
@@ -11057,7 +11057,7 @@ Note: Key details will appear here later.]], str5, tostring(v3 or v2 and "Option
 					if exitTo == 1 then
 						local tbl17 = {}
 
-						for _, child in ipairs(t8.scrollFrame:GetChildren()) do
+						for _, child in ipairs(v21.scrollFrame:GetChildren()) do
 							if child.Name == "SectionScroll" then
 								table.insert(tbl17, child)
 							end
