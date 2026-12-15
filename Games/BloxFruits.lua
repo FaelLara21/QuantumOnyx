@@ -3154,43 +3154,55 @@ Restock: %s
 	local utilities = tbl6.Utilities
 
 	HasActiveQuest = function()
-		local quest = v18 and v18:FindFirstChild("PlayerGui") and v18.PlayerGui:FindFirstChild("Main") and v18.PlayerGui.Main:FindFirstChild("Quest")
-		return quest ~= nil and quest.Visible == true
+	    local pg = v18 and v18:FindFirstChild("PlayerGui")
+	    local hud = pg and pg:FindFirstChild("HUDRoot")
+	    hud = hud and hud:FindFirstChild("Root")
+	    hud = hud and hud:FindFirstChild("HUD")
+	    hud = hud and hud:FindFirstChild("CoreSafeArea")
+	    local qw = hud and hud:FindFirstChild("QuestWindow")
+	    return qw ~= nil and qw.Visible == true
 	end
 
 	GetActiveQuestMob = function()
-		if GuideModule and GuideModule.Data and GuideModule.Data.QuestData then
-			local questData = GuideModule.Data.QuestData
+    if GuideModule and GuideModule.Data and GuideModule.Data.QuestData then
+        local questData = GuideModule.Data.QuestData
 
-			if questData.Task then
-				local v19 = table.pack(ZJ_1())
-				if v19[1] then
-					return tostring(v19[2])
-				end
-			end
+        if questData.Task then
+            local v19 = table.pack(ZJ_1())
+            if v19[1] then
+                return tostring(v19[2])
+            end
+        end
 
-			if questData.Name then
-				return tostring(questData.Name)
-			end
-		end
+        if questData.Name then
+            return tostring(questData.Name)
+        end
+    end
 
-		local quest = v18 and v18:FindFirstChild("PlayerGui") and v18.PlayerGui:FindFirstChild("Main") and v18.PlayerGui.Main:FindFirstChild("Quest")
+    local pg = v18 and v18:FindFirstChild("PlayerGui")
+    local hud = pg and pg:FindFirstChild("HUDRoot")
+    hud = hud and hud:FindFirstChild("Root")
+    hud = hud and hud:FindFirstChild("HUD")
+    hud = hud and hud:FindFirstChild("CoreSafeArea")
+    local qw = hud and hud:FindFirstChild("QuestWindow")
 
-		if quest and quest.Visible then
-			local container = quest:FindFirstChild("Container")
-			container = container and container:FindFirstChild("QuestTitle")
-			container = container and container:FindFirstChild("Title")
+    if qw and qw.Visible then
+        local title = qw:FindFirstChild("Title_1")
+        if title and title.Text and title.Text ~= "" then
+            local text = title.Text
+            -- padrões: "Derrote 9 Shandas (0/9)" / "Defeat 9 Bandits (0/9)" / "Derrote 9 Shandas"
+            local match = text:match("^%a+%s+%d+%s+([%a%s]-)%s+%(")
+                       or text:match("^%a+%s+([%a%s]+)%s+%(")
+                       or text:match("^%a+%s+%d+%s+(.+)$")
+            if match then
+                match = match:gsub("%s+$", "")
+                return match
+            end
+        end
+    end
 
-			if container and container.Text and container.Text ~= "" then
-				local match = container.Text:match("Defeat%s+%d+%s+(.-)%s+%(") or container.Text:match("Defeat%s+(.-)%s+%(")
-				if match then
-					return match
-				end
-			end
-		end
-
-		return nil
-	end
+    return nil
+end
 
 	VerifyQuest = function(arg)
 		print("[DBG] VerifyQuest arg:", arg, "HasActiveQuest:", HasActiveQuest(), "ActiveQuestMob:", GetActiveQuestMob())
