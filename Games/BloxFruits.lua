@@ -3193,6 +3193,7 @@ Restock: %s
 	end
 
 	VerifyQuest = function(arg)
+		print("[DBG] VerifyQuest arg:", arg, "HasActiveQuest:", HasActiveQuest(), "ActiveQuestMob:", GetActiveQuestMob())
 		if not arg then
 			return false
 		end
