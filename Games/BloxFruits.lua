@@ -10221,7 +10221,7 @@ Restock: %s
 				if not VerifyQuest(v23) then
 					return GetQuest()
 				end
-
+				print("[DBG] AutoFarm mob:", v23, "enemies:", enemies2)
 				if enemies2 then
 					return subFunction:Attack(enemies2, true)
 				end
