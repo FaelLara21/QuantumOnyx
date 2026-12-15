@@ -3209,7 +3209,6 @@ Restock: %s
 end
 
 	VerifyQuest = function(arg)
-		print("[DBG] VerifyQuest arg:", arg, "HasActiveQuest:", HasActiveQuest(), "ActiveQuestMob:", GetActiveQuestMob())
 		if not arg then
 			return false
 		end
@@ -10235,11 +10234,9 @@ end
 			end
 
 			if farmMode == "Quest" then
-				print("[DBG] AutoFarm entrou. mob:", v23, "verify:", VerifyQuest(v23), "enemies:", enemies2)
 				if not VerifyQuest(v23) then
 					return GetQuest()
 				end
-				print("[DBG] AutoFarm mob:", v23, "enemies:", enemies2)
 				if enemies2 then
 					return subFunction:Attack(enemies2, true)
 				end
