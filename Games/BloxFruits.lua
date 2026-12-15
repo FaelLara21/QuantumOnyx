@@ -10218,6 +10218,7 @@ Restock: %s
 			end
 
 			if farmMode == "Quest" then
+				print("[DBG] AutoFarm entrou. mob:", v23, "verify:", VerifyQuest(v23), "enemies:", enemies2)
 				if not VerifyQuest(v23) then
 					return GetQuest()
 				end
