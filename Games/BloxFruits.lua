@@ -1354,6 +1354,9 @@ if not RunService then
 		    end
 		
 		    task.spawn(function()
+		        if v19 ~= n then
+		            return
+		        end
 		        local cFrame2 = humanoidRootPart.CFrame
 		        local magnitude = (cFrame.Position - cFrame2.Position).Magnitude
 		        if magnitude <= 5 then
@@ -1384,7 +1387,10 @@ if not RunService then
 		            now = now2
 		        end
 		
-		        flag5 = false
+		        -- A cancelled task can resume after a new task has taken ownership.
+		        if v19 == n then
+		            flag5 = false
+		        end
 		    end)
 		end
 
