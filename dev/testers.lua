@@ -1454,8 +1454,8 @@ if not RunService then
 				return flag5, v6
 			end
 
-			v2, v3 = ParseKeySetting(v5.Key)
-			local flag5 = v3 == "Full"
+			v2, v3 = false, nil
+			local flag5 = false
 			local tbl8 = {}
 			tbl6 = {}
 			Frame = nil
