@@ -1280,48 +1280,35 @@ if not RunService then
 		        return
 		    end
 		
-		    local hrp = humanoidRootPart
-		    hrp.Anchored = true
-		
 		    task.spawn(function()
-		        pcall(function()
-		            local cFrame2 = hrp.CFrame
-		            local magnitude = (cFrame.Position - cFrame2.Position).Magnitude
-		            if magnitude <= 5 then
-		                return
-		            end
-		            local now = tick()
-		            local n4 = 0
-		
-		            while not (v19 ~= n or flag4) do
-		                if not humanoid or humanoid.Health <= 0 then
-		                    break
-		                end
-		                if not hrp or not hrp.Parent then
-		                    break
-		                end
-		                local now2 = tick()
-		                local n5 = now2 - now
-		                n4 += math.max((tonumber(tbl.TweenSpeed) or 250) * (arg or 1), 0.1) * n5
-		                local n6 = math.clamp(n4 / magnitude, 0, 1)
-		                hrp.CFrame = cFrame2:Lerp(cFrame, n6)
-		                if n6 >= 1 or (cFrame.Position - hrp.Position).Magnitude <= 10 then
-		                    hrp.CFrame = cFrame
-		                    break
-		                end
-		                task.wait()
-		                now = now2
-		            end
-		        end)
-		
-		        -- safety net: desancora sempre, mesmo se o pcall falhar ou o HRP tiver respawnado
-		        if hrp and hrp.Parent then
-		            pcall(function() hrp.Anchored = false end)
+		        local cFrame2 = humanoidRootPart.CFrame
+		        local magnitude = (cFrame.Position - cFrame2.Position).Magnitude
+		        if magnitude <= 5 then
+		            flag5 = false
+		            return
 		        end
-		        if v18.Character and v18.Character:FindFirstChild("HumanoidRootPart") then
-		            pcall(function()
-		                v18.Character.HumanoidRootPart.Anchored = false
-		            end)
+		        local now = tick()
+		        local n4 = 0
+		
+		        while not (v19 ~= n or flag4) do
+		            if not humanoid or humanoid.Health <= 0 then
+		                break
+		            end
+		
+		            if not humanoidRootPart or not humanoidRootPart.Parent then
+		                break
+		            end
+		            local now2 = tick()
+		            local n5 = now2 - now
+		            n4 += math.max((tonumber(tbl.TweenSpeed) or 250) * (arg or 1), 0.1) * n5
+		            local n6 = math.clamp(n4 / magnitude, 0, 1)
+		            humanoidRootPart.CFrame = cFrame2:Lerp(cFrame, n6)
+		            if n6 >= 1 or (cFrame.Position - humanoidRootPart.Position).Magnitude <= 10 then
+		                humanoidRootPart.CFrame = cFrame
+		                break
+		            end
+		            task.wait()
+		            now = now2
 		        end
 		
 		        flag5 = false
