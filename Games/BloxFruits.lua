@@ -1363,7 +1363,7 @@ if not RunService then
 					return
 				end
 			else
-				fn20(v19)
+				-- fn20(v19)   -- <<< comenta essa linha
 			end
 
 			if tbl.ForceAnchoredY and not pos then
