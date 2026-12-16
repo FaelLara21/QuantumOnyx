@@ -169,10 +169,23 @@ if not RunService then
 		local started, generation = os.clock(), 0
 		local watchedBody, watchedRoot, deathConnection
 
-		local function trace(event, body, root)
-			print(string.format("[QO-Respawn] +%.3fs #%d %s | health=%s root=%s",
+		local function coordinates(position)
+			if not position then
+				return "missing"
+			end
+			return string.format("(%.2f, %.2f, %.2f)", position.X, position.Y, position.Z)
+		end
+
+		local function trace(event, body, root, destination)
+			print(string.format("[QO-Respawn] +%.3fs #%d %s | health=%s root=%s position=%s%s",
 				os.clock() - started, generation, event,
-				body and tostring(body.Health) or "missing", root and "ready" or "missing"))
+				body and tostring(body.Health) or "missing", root and "ready" or "missing",
+				coordinates(root and root.Position),
+				destination and (" expected=" .. coordinates(destination)) or ""))
+		end
+
+		tbl2.Player.TraceBeforeReset = function(model, body, target)
+			trace("BeforeReset", body, model:FindFirstChild("HumanoidRootPart"), target.Position)
 		end
 
 		local function observe(body, root)
@@ -1298,6 +1311,7 @@ if not RunService then
 				return
 			end
 			if humanoid.Parent == character and humanoid.Health > 0 then
+				pcall(tbl2.Player.TraceBeforeReset, character, humanoid, arg)
 				humanoid.Health = 0
 			end
 		end
