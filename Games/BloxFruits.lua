@@ -1204,42 +1204,33 @@ if not RunService then
 		end
 
 		local function fn19(arg)
-			while true do
-				local v19 = fn17(arg)
-
-				if not v19 then
-					break
-				else
-					for i = 1, 3 do
-						v18.Character:PivotTo(v19.Part.CFrame)
-						tbl6:FireInvoke("SetLastSpawnPoint", v19.Name)
-						tbl6:FireInvoke("SetSpawnPoint")
-						humanoidRootPart.Anchored = true
-						local humanoid2 = v18.Character:FindFirstChild("Humanoid")
-
-						if humanoid2 then
-							humanoid2.Health = 0
-						end
-
-						task.wait(0.5)
-						humanoidRootPart.Anchored = false
-					end
-
-					task.wait(0.1)
-
-					while true do
-						task.wait(0.1)
-						if not (v18.Character and v18.Character:FindFirstChild("HumanoidRootPart") and v18.Character:FindFirstChild("Humanoid") and v18.Character:FindFirstChild("Humanoid").Health > 0) then
-							continue
-						end
-						break
-					end
-
-					if not (not fn16(arg) or not fn17(arg)) then
-						continue
-					end
-					break
+			-- One reset per activation, even if multiple movement tasks overlap.
+			if tbl2.Runtime.ResetAttempt then
+				return
+			end
+			local attempt = {}
+			tbl2.Runtime.ResetAttempt = attempt
+			local v19 = fn17(arg)
+			if not v19 then
+				if tbl2.Runtime.ResetAttempt == attempt then
+					tbl2.Runtime.ResetAttempt = nil
 				end
+				return
+			end
+
+			local character = v18.Character
+			local humanoid = character and character:FindFirstChild("Humanoid")
+			if not humanoid or humanoid.Health <= 0 then
+				return
+			end
+			character:PivotTo(v19.Part.CFrame)
+			tbl6:FireInvoke("SetLastSpawnPoint", v19.Name)
+			tbl6:FireInvoke("SetSpawnPoint")
+			if not tbl.BypassTP or tbl2.Runtime.ResetAttempt ~= attempt or v18.Character ~= character then
+				return
+			end
+			if humanoid.Parent == character and humanoid.Health > 0 then
+				humanoid.Health = 0
 			end
 		end
 
@@ -8121,7 +8112,15 @@ Restock: %s
 			local v31 = tbl15.Home:addSection()
 			local v32 = v31:addMenu("Farm Settings")
 			tbl16:CreateSlider(v32, "Tweening Speed", "TweenSpeed", 10, 250, 250, { global = true })
-			tbl16:CreateToggle(v32, "Bypass TP ", "BypassTP", false, { locked = true, save = true, global = true })
+			tbl16:CreateToggle(v32, "Bypass TP ", "BypassTP", false, {
+				locked = true, save = true, global = true,
+				description = "Limited to one character reset per activation.",
+				callback = function(enabled)
+					if not enabled then
+						tbl2.Runtime.ResetAttempt = nil
+					end
+				end,
+			})
 			tbl16:CreateSlider(v32, "Farm Distance", "PosY", 0, 30, 18, { global = true })
 			tbl16:CreateSlider(v32, "Bring Radius", "BringMonsterRadius", 150, 400, 350, { global = true })
 			tbl16:CreateDropdown(v32, "Pos Method", "PosMethod", "Above", { "Above", "Orbit" }, { global = true })
