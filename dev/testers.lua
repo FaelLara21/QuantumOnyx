@@ -172,7 +172,7 @@ if not RunService then
 			return writefile(arg.FolderName .. "/" .. arg:GetFileName(), JsonEncode(arg.Settings))
 		end)
 		if not ok or result == false then
-			if arg2 == "_saveSlots" then
+			if arg2 == "_saveSlots" or arg2 == "_autoLoadTarget" then
 				arg.Settings[arg2] = previous
 			end
 			return false
@@ -323,11 +323,39 @@ if not RunService then
 	end
 
 	save.ClearAll = function(arg)
+		local previous = arg.Settings
 		arg.Settings = {}
 
-		if isfolder(arg.FolderName) then
-			pcall(writefile, arg.FolderName .. "/" .. arg:GetFileName(), "{}")
+		if arg:Save() then
+			return true
 		end
+		arg.Settings = previous
+		return false
+	end
+
+	save.CopyProfiles = function(arg)
+		local profiles = {}
+		for index, profile in ipairs(arg:Get("_saveSlots", {})) do
+			profiles[index] = table.clone(profile)
+		end
+		return profiles
+	end
+
+	save.ReportFailure = function()
+		tbl2.Notification:Notify({ Title = "Save Manager", Description = "Changes could not be saved. Check file access and try again." }, { Time = 4 })
+	end
+
+	save.CommitProfiles = function(arg, profiles, oldName, newName)
+		local target = arg.Settings._autoLoadTarget
+		if oldName and target == oldName then
+			arg.Settings._autoLoadTarget = newName
+		end
+		if not arg:Save("_saveSlots", profiles) then
+			arg.Settings._autoLoadTarget = target
+			arg:ReportFailure()
+			return false
+		end
+		return true
 	end
 
 	tbl2.SaveSystem = save
@@ -4974,7 +5002,7 @@ if not RunService then
 			TextButton3.MouseButton1Click:Connect(function()
 				CircleClick(TextButton3, mouse.X, mouse.Y)
 				local snapshot = save:GetSnapshot()
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = save:CopyProfiles()
 				local activeProfile = save.ActiveProfile or "[Auto]"
 				local flag7 = false
 
@@ -4996,7 +5024,9 @@ if not RunService then
 					})
 				end
 
-				save:Save("_saveSlots", saveSlots2)
+				if not save:CommitProfiles(saveSlots2) then
+					return
+				end
 				tbl2.Notification:Notify({ Title = "Save Manager", Description = "Saved state to \"" .. activeProfile .. "\"." }, { Time = 2 })
 				RefreshSlots()
 			end)
@@ -5009,9 +5039,10 @@ if not RunService then
 
 			TextButton5.MouseButton1Click:Connect(function()
 				CircleClick(TextButton5, mouse.X, mouse.Y)
-				save:ClearAll()
-				save:Save("_saveSlots", {})
-				save:Save("_autoLoadTarget", nil)
+				if not save:ClearAll() then
+					save:ReportFailure()
+					return
+				end
 				save.ActiveProfile = "[Auto]"
 
 				if TextLabel4 then
@@ -6165,7 +6196,7 @@ if not RunService then
 				if not v13 then
 					return
 				end
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = save:CopyProfiles()
 				local v14 = saveSlots2[v13]
 				if not v14 then
 					return
@@ -6174,8 +6205,8 @@ if not RunService then
 				local text = TextBox.Text ~= "" and TextBox.Text or name
 				saveSlots2[v13].name = text
 
-				if save:Get("_autoLoadTarget", nil) == name then
-					save:Save("_autoLoadTarget", text)
+				if not save:CommitProfiles(saveSlots2, name, text) then
+					return
 				end
 
 				if save.ActiveProfile == name then
@@ -6186,7 +6217,6 @@ if not RunService then
 					end
 				end
 
-				save:Save("_saveSlots", saveSlots2)
 				TextButton4.Visible = false
 				local backLabel = TextButton3:FindFirstChild("BackLabel")
 
@@ -6208,7 +6238,10 @@ if not RunService then
 				end
 				local name = v14.name
 				local flag7 = not (save:Get("_autoLoadTarget", nil) == name)
-				save:Save("_autoLoadTarget", flag7 and v14.name or nil)
+				if not save:Save("_autoLoadTarget", flag7 and v14.name or nil) then
+					save:ReportFailure()
+					return
+				end
 				tbl:Tween(Frame10, { Position = flag7 and UDim2.new(0, 21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) }, 0.22, Enum.EasingStyle.Back)
 				tbl:Tween(Frame9, { BackgroundColor3 = flag7 and Color3.fromRGB(90, 45, 170) or Color3.fromRGB(14, 9, 26) }, 0.2, Enum.EasingStyle.Quint)
 				local uiGradient = Frame10:FindFirstChildOfClass("UIGradient")
@@ -6267,13 +6300,15 @@ if not RunService then
 					return
 				end
 				CircleClick(TextButton7, mouse.X, mouse.Y)
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = save:CopyProfiles()
 				local v14 = saveSlots2[v13]
 
 				if v14 then
 					v14.data = save:GetSnapshot()
 					v14.updated = os.date("%Y-%m-%d %H:%M")
-					save:Save("_saveSlots", saveSlots2)
+					if not save:CommitProfiles(saveSlots2) then
+						return
+					end
 					tbl5.UpdatePreview(v14, str3)
 
 					tbl2.Notification:Notify({
@@ -6290,7 +6325,7 @@ if not RunService then
 					return
 				end
 				CircleClick(TextButton8, mouse.X, mouse.Y)
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = save:CopyProfiles()
 				if #saveSlots2 >= 10 then
 					tbl2.Notification:Notify({ Title = "Save Manager", Description = "Maximum 10 profiles reached." }, { Time = 2 })
 					return
@@ -6313,7 +6348,9 @@ if not RunService then
 						updated = os.date("%Y-%m-%d %H:%M"),
 					})
 
-					save:Save("_saveSlots", saveSlots2)
+					if not save:CommitProfiles(saveSlots2) then
+						return
+					end
 					tbl2.Notification:Notify({ Title = "Save Manager", Description = "Cloned \"" .. (v14.name or "profile") .. "\"." }, { Time = 2 })
 					RefreshSlots()
 				end
@@ -6324,13 +6361,11 @@ if not RunService then
 					return
 				end
 				CircleClick(TextButton10, mouse.X, mouse.Y)
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = save:CopyProfiles()
 				local name = saveSlots2[v13] and saveSlots2[v13].name
 				table.remove(saveSlots2, v13)
-				save:Save("_saveSlots", saveSlots2)
-
-				if name and save:Get("_autoLoadTarget", nil) == name then
-					save:Save("_autoLoadTarget", nil)
+				if not save:CommitProfiles(saveSlots2, name, nil) then
+					return
 				end
 
 				if name and save.ActiveProfile == name then
@@ -6380,7 +6415,7 @@ if not RunService then
 					tbl2.Notification:Notify({ Title = "Import", Description = "Invalid share code format." }, { Time = 2 })
 					return
 				end
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = save:CopyProfiles()
 				if #saveSlots2 >= 10 then
 					tbl2.Notification:Notify({ Title = "Import", Description = "Maximum 10 profiles reached." }, { Time = 2 })
 					return
@@ -6394,7 +6429,9 @@ if not RunService then
 					updated = os.date("%Y-%m-%d %H:%M"),
 				})
 
-				save:Save("_saveSlots", saveSlots2)
+				if not save:CommitProfiles(saveSlots2) then
+					return
+				end
 				TextBox4.Text = ""
 				tbl2.Notification:Notify({ Title = "Import", Description = "Imported profile \"" .. str5 .. "\"." }, { Time = 3 })
 				RefreshSlots()
