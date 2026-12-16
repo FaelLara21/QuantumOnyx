@@ -1279,11 +1279,12 @@ if not RunService then
 				flag5 = false
 				return
 			end
-
+			humanoidRootPart.Anchored = true
 			task.spawn(function()
 				local cFrame2 = humanoidRootPart.CFrame
 				local magnitude = (cFrame.Position - cFrame2.Position).Magnitude
 				if magnitude <= 5 then
+					humanoidRootPart.Anchored = false
 					flag5 = false
 					return
 				end
