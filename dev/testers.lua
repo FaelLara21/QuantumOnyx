@@ -160,17 +160,24 @@ if not RunService then
 	end
 
 	save.Save = function(arg, arg2, arg3)
+		local previous = arg.Settings[arg2]
 		if arg2 ~= nil then
 			arg.Settings[arg2] = arg3
 		end
 
-		if not isfolder(arg.FolderName) then
-			pcall(makefolder, arg.FolderName)
+		local ok, result = pcall(function()
+			if not isfolder(arg.FolderName) then
+				makefolder(arg.FolderName)
+			end
+			return writefile(arg.FolderName .. "/" .. arg:GetFileName(), JsonEncode(arg.Settings))
+		end)
+		if not ok or result == false then
+			if arg2 == "_saveSlots" then
+				arg.Settings[arg2] = previous
+			end
+			return false
 		end
-
-		local v = JsonEncode
-		local settings = arg.Settings
-		pcall(writefile, arg.FolderName .. "/" .. arg:GetFileName(), v(settings))
+		return true
 	end
 
 	save.Load = function(arg)
@@ -6120,7 +6127,7 @@ if not RunService then
 
 			TextButton11.MouseButton1Click:Connect(function()
 				CircleClick(TextButton11, mouse.X, mouse.Y)
-				local saveSlots2 = save:Get("_saveSlots", {})
+				local saveSlots2 = table.clone(save:Get("_saveSlots", {}))
 				if #saveSlots2 >= 10 then
 					tbl2.Notification:Notify({ Title = "Save Manager", Description = "Maximum 10 profiles reached." }, { Time = 2 })
 					return
@@ -6134,7 +6141,10 @@ if not RunService then
 					updated = os.date("%Y-%m-%d %H:%M"),
 				})
 
-				save:Save("_saveSlots", saveSlots2)
+				if not save:Save("_saveSlots", saveSlots2) then
+					tbl2.Notification:Notify({ Title = "Save Manager", Description = "Could not save profile. Check file access and try again." }, { Time = 4 })
+					return
+				end
 				TextBox3.Text = ""
 				tbl2.Notification:Notify({ Title = "Save Manager", Description = "Created profile \"" .. text .. "\"." }, { Time = 2 })
 				RefreshSlots()
