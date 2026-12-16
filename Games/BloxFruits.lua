@@ -3167,17 +3167,15 @@ Restock: %s
 	    return qw ~= nil and qw.Visible == true
 	end
 
-	GetActiveQuestMob = function()
+GetActiveQuestMob = function()
     if GuideModule and GuideModule.Data and GuideModule.Data.QuestData then
         local questData = GuideModule.Data.QuestData
-
         if questData.Task then
             local v19 = table.pack(ZJ_1())
             if v19[1] then
                 return tostring(v19[2])
             end
         end
-
         if questData.Name then
             return tostring(questData.Name)
         end
@@ -3194,12 +3192,68 @@ Restock: %s
         local title = qw:FindFirstChild("Title_1")
         if title and title.Text and title.Text ~= "" then
             local text = title.Text
-            -- padrões: "Derrote 9 Shandas (0/9)" / "Defeat 9 Bandits (0/9)" / "Derrote 9 Shandas"
-            local match = text:match("^%a+%s+%d+%s+([%a%s]-)%s+%(")
-                       or text:match("^%a+%s+([%a%s]+)%s+%(")
+            -- extrai o alvo: tudo entre o número e o "(" — funciona em qualquer idioma
+            local match = text:match("^%a+%s+%d+%s+(.-)%s+%(")
+                       or text:match("^%a+%s+(.-)%s+%(")
                        or text:match("^%a+%s+%d+%s+(.+)$")
+
             if match then
                 match = match:gsub("%s+$", "")
+
+                -- fuzzy match contra os mobs reais no workspace
+                local function norm(s)
+                    s = s:lower()
+                    s = s:gsub("[áàâãä]", "a"):gsub("[éèêë]", "e"):gsub("[íìîï]", "i")
+                    s = s:gsub("[óòôõö]", "o"):gsub("[úùûü]", "u"):gsub("[ç]", "c")
+                    s = s:gsub("[^%a%s]", ""):gsub("%s+", " ")
+                    return s
+                end
+
+                local function bigrams(s)
+                    local set = {}
+                    for i = 1, #s - 1 do
+                        local b = s:sub(i, i + 1)
+                        if b ~= "  " then
+                            set[b] = (set[b] or 0) + 1
+                        end
+                    end
+                    return set
+                end
+
+                local function similarity(a, b)
+                    local ba, bb = bigrams(a), bigrams(b)
+                    local common, total = 0, 0
+                    for k, v in pairs(ba) do
+                        total = total + v
+                        if bb[k] then
+                            common = common + math.min(v, bb[k])
+                        end
+                    end
+                    for k, v in pairs(bb) do
+                        if not ba[k] then total = total + v end
+                    end
+                    if total == 0 then return 0 end
+                    return common / total
+                end
+
+                local enemies = v2:FindFirstChild("Enemies")
+                if enemies then
+                    local target = norm(match)
+                    local bestName, bestScore = nil, 0
+                    for _, m in ipairs(enemies:GetChildren()) do
+                        local mn = norm(m.Name)
+                        local score = similarity(target, mn)
+                        if score > bestScore then
+                            bestScore = score
+                            bestName = m.Name
+                        end
+                    end
+                    if bestName and bestScore >= 0.4 then
+                        return bestName
+                    end
+                end
+
+                -- fallback: normaliza plural simples
                 local singular = match:gsub("s$", "")
                 if singular ~= "" and #singular >= 3 then
                     match = singular
