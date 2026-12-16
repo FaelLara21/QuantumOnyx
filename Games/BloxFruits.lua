@@ -1351,14 +1351,14 @@ if not RunService then
 			if not v19 then
 				return
 			end
-			fn18(v19)
+			-- fn18(v19)   -- <<< comenta
 			if not fn11() then
 				return
 			end
 			local pos = flag3 and fn12(humanoidRootPart).Name:find("Temple of Time") or fn12(v19).Name:find("Temple of Time")
 
 			if tbl.BypassTP and fn16(v19) and not pos then
-				fn19(v19)
+				-- fn19(v19)   -- <<< comenta
 				if not fn11() then
 					return
 				end
