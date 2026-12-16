@@ -3929,20 +3929,35 @@ Restock: %s
 		end
 	end
 
-	PostWebhook = function(arg, arg2)
-		if not arg or arg == "" or typeof(arg) ~= "string" or not arg:find("http") then
+	tbl2.Webhook.ValidUrl = function(url)
+		return type(url) == "string" and url:match("^https://[^/%s?#]+%S*$") ~= nil
+	end
+
+	PostWebhook = function(arg, arg2, onComplete)
+		if not tbl2.Webhook.ValidUrl(arg) then
+			if onComplete then
+				onComplete(false, "Please enter a valid HTTPS webhook URL.")
+			end
 			return
 		end
 
 		task.spawn(function()
-			pcall(function()
-				fn2({
+			local ok, response = pcall(function()
+				return fn2({
 					Url = arg,
 					Method = "POST",
 					Headers = { ["Content-Type"] = "application/json" },
 					Body = typeof(arg2) == "table" and v9:JSONEncode(arg2) or tostring(arg2),
 				})
 			end)
+			if onComplete then
+				local status = ok and type(response) == "table" and tonumber(response.StatusCode)
+				if status and status >= 200 and status < 300 then
+					onComplete(true, "Webhook sent successfully!")
+				else
+					onComplete(false, status and ("Webhook failed (HTTP " .. status .. ").") or "Webhook delivery could not be confirmed.")
+				end
+			end
 		end)
 	end
 
@@ -4058,9 +4073,12 @@ Restock: %s
 		return table.concat(tbl9, "\n")
 	end
 
-	tbl2.Webhook.SendDataLog = function(arg, arg2, arg3)
+	tbl2.Webhook.SendDataLog = function(arg, arg2, arg3, onComplete)
 		local dataLogWebhookUrl = tbl.DataLogWebhookUrl and tbl.DataLogWebhookUrl ~= "" and tbl.DataLogWebhookUrl or tbl.Webhook
-		if not dataLogWebhookUrl or dataLogWebhookUrl == "" or typeof(dataLogWebhookUrl) ~= "string" or not dataLogWebhookUrl:find("http") then
+		if not tbl2.Webhook.ValidUrl(dataLogWebhookUrl) then
+			if onComplete then
+				onComplete(false, "Please enter a valid HTTPS webhook URL.")
+			end
 			return
 		end
 		local n2 = level and level.Value or 0
@@ -4232,7 +4250,7 @@ Restock: %s
 					timestamp = DateTime.now():ToIsoDate(),
 				},
 			},
-		})
+		}, onComplete)
 
 		tbl2.Runtime.LastDataLogTick = tick()
 	end
@@ -7954,26 +7972,26 @@ Restock: %s
 		end
 
 		tbl19.SendTestWebhook = function()
-			if tbl.Webhook and tbl.Webhook ~= "" then
-				if PostWebhook and WeeboLogs then
-					PostWebhook(tbl.Webhook, WeeboLogs("Test Notification", {
-						Extra = "**Status:** Webhook connection is active & working properly!",
-						Field2 = { name = "User", value = v18.Name },
-					}))
-				end
-
-				tbl6:SendNotify("Webhook", "Test webhook dispatched!", 4)
+			if PostWebhook and WeeboLogs then
+				PostWebhook(tbl.Webhook, WeeboLogs("Test Notification", {
+					Extra = "**Status:** Webhook connection is active & working properly!",
+					Field2 = { name = "User", value = v18.Name },
+				}), function(_, message)
+					tbl6:SendNotify("Webhook", message, 4)
+				end)
 			else
-				tbl6:SendNotify("Webhook", "Please enter a valid Webhook URL first.", 4)
+				tbl6:SendNotify("Webhook", "Webhook service unavailable.", 4)
 			end
 		end
 
 		tbl19.SendDataLogNow = function()
 			if tbl2 and tbl2.Webhook and tbl2.Webhook.SendDataLog then
-				tbl2.Webhook:SendDataLog("Quantum Onyx - Manual Data Log Request", "Triggered manually via UI button.")
+				tbl2.Webhook:SendDataLog("Quantum Onyx - Manual Data Log Request", "Triggered manually via UI button.", function(_, message)
+					tbl6:SendNotify("Data Log", message, 5)
+				end)
+			else
+				tbl6:SendNotify("Data Log", "Data log service unavailable.", 5)
 			end
-
-			tbl6:SendNotify("Data Log", "Data Log webhook sent successfully!", 5)
 		end
 
 		task.spawn(function()
