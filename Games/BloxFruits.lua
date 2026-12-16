@@ -166,6 +166,36 @@ if not RunService then
 
 	do
 		local current, added, removed
+		local started, generation = os.clock(), 0
+		local watchedBody, watchedRoot, deathConnection
+
+		local function trace(event, body, root)
+			print(string.format("[QO-Respawn] +%.3fs #%d %s | health=%s root=%s",
+				os.clock() - started, generation, event,
+				body and tostring(body.Health) or "missing", root and "ready" or "missing"))
+		end
+
+		local function observe(body, root)
+			if body == watchedBody and root == watchedRoot then
+				return
+			end
+			if body ~= watchedBody then
+				if deathConnection then
+					deathConnection:Disconnect()
+					deathConnection = nil
+				end
+				if body and body.Died then
+					local id = generation
+					deathConnection = body.Died:Connect(function()
+						if generation == id and watchedBody == body then
+							trace("Died", body, watchedRoot)
+						end
+					end)
+				end
+			end
+			watchedBody, watchedRoot = body, root
+			trace(body and root and "ReferencesReady" or "ReferencesPending", body, root)
+		end
 
 		local function publish(model, body, root)
 			character, humanoid, humanoidRootPart = model, body, root
@@ -179,6 +209,11 @@ if not RunService then
 				return
 			end
 			if added then
+				trace("Detached", watchedBody, watchedRoot)
+				if deathConnection then
+					deathConnection:Disconnect()
+				end
+				deathConnection, watchedBody, watchedRoot = nil, nil, nil
 				added:Disconnect()
 				removed:Disconnect()
 				added, removed = nil, nil
@@ -188,6 +223,8 @@ if not RunService then
 				publish(nil, nil, nil)
 				return
 			end
+			generation += 1
+			trace("Attached", model:FindFirstChildOfClass("Humanoid"), model:FindFirstChild("HumanoidRootPart"))
 
 			-- Never mix parts from different characters, even on a delayed spawn.
 			local function refresh()
@@ -201,6 +238,7 @@ if not RunService then
 				else
 					publish(nil, nil, nil)
 				end
+				observe(body, root)
 			end
 			added = model.ChildAdded:Connect(refresh)
 			removed = model.ChildRemoved:Connect(refresh)
