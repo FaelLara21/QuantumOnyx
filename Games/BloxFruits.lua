@@ -3167,19 +3167,46 @@ Restock: %s
 	    return qw ~= nil and qw.Visible == true
 	end
 
-GetActiveQuestMob = function()
-    if GuideModule and GuideModule.Data and GuideModule.Data.QuestData then
-        local questData = GuideModule.Data.QuestData
-        if questData.Task then
-            local v19 = table.pack(ZJ_1())
-            if v19[1] then
-                return tostring(v19[2])
-            end
-        end
-        if questData.Name then
-            return tostring(questData.Name)
-        end
-    end
+	local QUEST_BY_LEVEL = {
+	    {min = 1,   max = 9,   mob = "Bandit"},      -- ou Trainee se Marine
+	    {min = 10,  max = 14,  mob = "Monkey"},
+	    {min = 15,  max = 29,  mob = "Gorilla"},
+	    {min = 30,  max = 44,  mob = "Pirate"},
+	    {min = 45,  max = 59,  mob = "Brute"},
+	    {min = 60,  max = 74,  mob = "Desert Bandit"},
+	    {min = 75,  max = 89,  mob = "Desert Officer"},
+	    {min = 90,  max = 104, mob = "Snow Bandit"},
+	    {min = 105, max = 119, mob = "Snowman"},
+	    {min = 120, max = 134, mob = "Chief Petty Officer"},
+	    {min = 150, max = 174, mob = "Sky Bandit"},
+	    {min = 175, max = 189, mob = "Dark Master"},
+	    {min = 190, max = 209, mob = "Prisoner"},
+	    {min = 210, max = 249, mob = "Dangerous Prisoner"},
+	    {min = 250, max = 274, mob = "Toga Warrior"},
+	    {min = 275, max = 299, mob = "Gladiator"},
+	    {min = 300, max = 324, mob = "Military Soldier"},
+	    {min = 325, max = 374, mob = "Military Spy"},
+	    {min = 375, max = 399, mob = "Fishman Warrior"},
+	    {min = 400, max = 449, mob = "Fishman Commando"},
+	    {min = 450, max = 474, mob = "God's Guard"},
+	    {min = 475, max = 524, mob = "Shanda"},
+	    {min = 525, max = 549, mob = "Royal Squad"},
+	    {min = 550, max = 624, mob = "Royal Soldier"},
+	    {min = 625, max = 649, mob = "Galley Pirate"},
+	    {min = 650, max = 699, mob = "Galley Captain"},
+	}
+	
+	GetActiveQuestMob = function()
+	    local lvl = level and level.Value or 1
+	
+	    for _, entry in ipairs(QUEST_BY_LEVEL) do
+	        if lvl >= entry.min and lvl <= entry.max then
+	            return entry.mob
+	        end
+	    end
+	
+	    return nil
+	end
 
     local pg = v18 and v18:FindFirstChild("PlayerGui")
     local hud = pg and pg:FindFirstChild("HUDRoot")
@@ -3188,83 +3215,6 @@ GetActiveQuestMob = function()
     hud = hud and hud:FindFirstChild("CoreSafeArea")
     local qw = hud and hud:FindFirstChild("QuestWindow")
 
-    if qw and qw.Visible then
-        local title = qw:FindFirstChild("Title_1")
-        if title and title.Text and title.Text ~= "" then
-            local text = title.Text
-            -- extrai o alvo: tudo entre o número e o "(" — funciona em qualquer idioma
-            local match = text:match("^%a+%s+%d+%s+(.-)%s+%(")
-                       or text:match("^%a+%s+(.-)%s+%(")
-                       or text:match("^%a+%s+%d+%s+(.+)$")
-
-            if match then
-                match = match:gsub("%s+$", "")
-
-                -- fuzzy match contra os mobs reais no workspace
-                local function norm(s)
-                    s = s:lower()
-                    s = s:gsub("[áàâãä]", "a"):gsub("[éèêë]", "e"):gsub("[íìîï]", "i")
-                    s = s:gsub("[óòôõö]", "o"):gsub("[úùûü]", "u"):gsub("[ç]", "c")
-                    s = s:gsub("[^%a%s]", ""):gsub("%s+", " ")
-                    return s
-                end
-
-                local function bigrams(s)
-                    local set = {}
-                    for i = 1, #s - 1 do
-                        local b = s:sub(i, i + 1)
-                        if b ~= "  " then
-                            set[b] = (set[b] or 0) + 1
-                        end
-                    end
-                    return set
-                end
-
-                local function similarity(a, b)
-                    local ba, bb = bigrams(a), bigrams(b)
-                    local common, total = 0, 0
-                    for k, v in pairs(ba) do
-                        total = total + v
-                        if bb[k] then
-                            common = common + math.min(v, bb[k])
-                        end
-                    end
-                    for k, v in pairs(bb) do
-                        if not ba[k] then total = total + v end
-                    end
-                    if total == 0 then return 0 end
-                    return common / total
-                end
-
-                local enemies = v2:FindFirstChild("Enemies")
-                if enemies then
-                    local target = norm(match)
-                    local bestName, bestScore = nil, 0
-                    for _, m in ipairs(enemies:GetChildren()) do
-                        local mn = norm(m.Name)
-                        local score = similarity(target, mn)
-                        if score > bestScore then
-                            bestScore = score
-                            bestName = m.Name
-                        end
-                    end
-                    if bestName and bestScore >= 0.4 then
-                        return bestName
-                    end
-                end
-
-                -- fallback: normaliza plural simples
-                local singular = match:gsub("s$", "")
-                if singular ~= "" and #singular >= 3 then
-                    match = singular
-                end
-                return match
-            end
-        end
-    end
-
-    return nil
-end
 
 	VerifyQuest = function(arg)
 		if not arg then
