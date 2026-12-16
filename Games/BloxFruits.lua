@@ -1316,13 +1316,48 @@ if not RunService then
 			end
 		end
 
-		local function fn20(arg)
+		-- Client-only diagnostics. Keep observation independent of movement state.
+		local routeId = 0
+		local function logMove(id, event, root, target)
+			if not id then return end
+			local function xyz(p)
+				return string.format("(%.1f,%.1f,%.1f)", p.X, p.Y, p.Z)
+			end
+			local position = root and root.Position
+			print(string.format("[QO-Move] %.3f #%d %s position=%s%s", os.clock(), id, event,
+				position and xyz(position) or "missing", target and (" target=" .. xyz(target.Position)) or ""))
+		end
+
+		local function watchArrival(id, root, start)
+			local previous = root.Position
+			local deadline = os.clock() + 5
+			repeat
+				task.wait()
+				if root ~= humanoidRootPart or not root.Parent then
+					logMove(id, "CharacterChanged", root)
+					return
+				end
+				local position = root.Position
+				local jump = (position - previous).Magnitude
+				if jump >= 100 then
+					logMove(id, string.format("PositionJump delta=%.1f distanceToStart=%.1f latestRoute=%d",
+						jump, (position - start).Magnitude, routeId), root)
+					return
+				end
+				previous = position
+			until os.clock() >= deadline
+			logMove(id, "After5s", root)
+		end
+
+		local function fn20(arg, traceId)
 			local v19 = fn13(arg)
 
 			if v19 and tick() - n2 >= n3 then
+				logMove(traceId, "IntermediateStart", humanoidRootPart)
 				fn14(v19)
 				n2 = tick()
 				task.wait(1)
+				logMove(traceId, "IntermediateEnd", humanoidRootPart)
 			end
 		end
 
@@ -1340,8 +1375,9 @@ if not RunService then
 			end
 		end
 
-		local function fn22(cFrame, arg)
+		local function fn22(cFrame, arg, traceId, origin)
 		    if flag5 then
+		        logMove(traceId, "Busy", humanoidRootPart)
 		        return
 		    end
 		    n += 1
@@ -1359,12 +1395,15 @@ if not RunService then
 		        end
 		        local cFrame2 = humanoidRootPart.CFrame
 		        local magnitude = (cFrame.Position - cFrame2.Position).Magnitude
+		        logMove(traceId, "Start", humanoidRootPart, cFrame)
 		        if magnitude <= 5 then
+		            logMove(traceId, "AlreadyNear", humanoidRootPart)
 		            flag5 = false
 		            return
 		        end
 		        local now = tick()
 		        local n4 = 0
+		        local arrived = false
 		
 		        while not (v19 ~= n or flag4) do
 		            if not humanoid or humanoid.Health <= 0 then
@@ -1381,6 +1420,7 @@ if not RunService then
 		            humanoidRootPart.CFrame = cFrame2:Lerp(cFrame, n6)
 		            if n6 >= 1 or (cFrame.Position - humanoidRootPart.Position).Magnitude <= 10 then
 		                humanoidRootPart.CFrame = cFrame
+		                arrived = true
 		                break
 		            end
 		            task.wait()
@@ -1390,6 +1430,12 @@ if not RunService then
 		        -- A cancelled task can resume after a new task has taken ownership.
 		        if v19 == n then
 		            flag5 = false
+		        end
+		        if traceId then
+		            logMove(traceId, arrived and "Arrived" or "Interrupted", humanoidRootPart)
+		            if arrived then
+		                task.defer(watchArrival, traceId, humanoidRootPart, origin)
+		            end
 		        end
 		    end)
 		end
@@ -1430,6 +1476,13 @@ if not RunService then
 			if not v19 then
 				return
 			end
+			local origin = humanoidRootPart.Position
+			local traceId
+			if (v19.Position - origin).Magnitude >= 100 then
+				routeId += 1
+				traceId = routeId
+				logMove(traceId, "Requested", humanoidRootPart, v19)
+			end
 			fn18(v19)
 			if not fn11() then
 				return
@@ -1442,7 +1495,7 @@ if not RunService then
 					return
 				end
 			else
-				fn20(v19)
+				fn20(v19, traceId)
 			end
 
 			if tbl.ForceAnchoredY and not pos then
@@ -1450,7 +1503,7 @@ if not RunService then
 			end
 
 			fn9()
-			fn22(v19, arg5)
+			fn22(v19, arg5, traceId, origin)
 			if flag4 then
 				arg:StopTween()
 				return
