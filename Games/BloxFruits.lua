@@ -149,9 +149,7 @@ if not RunService then
 	local obj3 = setmetatable({}, { __mode = "k" })
 	local localPlayer = v3.LocalPlayer
 	local v18 = localPlayer
-	local character = localPlayer.Character or localPlayer.CharacterAdded:Wait()
-	local humanoid = character:WaitForChild("Humanoid", 10)
-	local humanoidRootPart = character:WaitForChild("HumanoidRootPart", 10)
+	local character, humanoid, humanoidRootPart
 	local data = localPlayer:WaitForChild("Data")
 	local level = data:WaitForChild("Level")
 	local fragments = data:WaitForChild("Fragments")
@@ -159,9 +157,6 @@ if not RunService then
 
 	tbl2.Player = {
 		LocalPlayer = localPlayer,
-		Character = character,
-		Humanoid = humanoid,
-		HumanoidRootPart = humanoidRootPart,
 		Data = data,
 		Level = level,
 		Fragments = fragments,
@@ -169,17 +164,64 @@ if not RunService then
 		Money = beli,
 	}
 
-	localPlayer.CharacterAdded:Connect(function(character2)
-		if not character2 then
-			return
+	do
+		local current, added, removed
+
+		local function publish(model, body, root)
+			character, humanoid, humanoidRootPart = model, body, root
+			tbl2.Player.Character = model
+			tbl2.Player.Humanoid = body
+			tbl2.Player.HumanoidRootPart = root
 		end
-		character = character2
-		humanoid = character2:WaitForChild("Humanoid", 10)
-		humanoidRootPart = character2:WaitForChild("HumanoidRootPart", 10)
-		tbl2.Player.Character = character2
-		tbl2.Player.Humanoid = humanoid
-		tbl2.Player.HumanoidRootPart = humanoidRootPart
-	end)
+
+		local function bind(model)
+			if current == model or (model and model ~= localPlayer.Character) then
+				return
+			end
+			if added then
+				added:Disconnect()
+				removed:Disconnect()
+				added, removed = nil, nil
+			end
+			current = model
+			if not model then
+				publish(nil, nil, nil)
+				return
+			end
+
+			-- Never mix parts from different characters, even on a delayed spawn.
+			local function refresh()
+				if current ~= model or localPlayer.Character ~= model then
+					return
+				end
+				local body = model:FindFirstChildOfClass("Humanoid")
+				local root = model:FindFirstChild("HumanoidRootPart")
+				if body and root then
+					publish(model, body, root)
+				else
+					publish(nil, nil, nil)
+				end
+			end
+			added = model.ChildAdded:Connect(refresh)
+			removed = model.ChildRemoved:Connect(refresh)
+			refresh()
+		end
+
+		localPlayer.CharacterRemoving:Connect(function(model)
+			if current == model then
+				bind(nil)
+			end
+		end)
+		localPlayer.CharacterAdded:Connect(bind)
+		bind(localPlayer.Character)
+		local deadline = os.clock() + 20
+		while not character and os.clock() < deadline do
+			task.wait()
+		end
+		if not character then
+			warn("Quantum Onyx: character unavailable after 20 seconds")
+		end
+	end
 
 	local enemies = v2:WaitForChild("Enemies")
 	local seaBeasts = v2:WaitForChild("SeaBeasts")
@@ -948,12 +990,6 @@ if not RunService then
 		local n3 = 5
 		local bodyVelocity = nil
 
-		local function fn8(character2)
-			character = character2
-			humanoid = character2:WaitForChild("Humanoid", 10)
-			humanoidRootPart = character2:WaitForChild("HumanoidRootPart", 10)
-		end
-
 		local function fn9()
 			if not v18.Character then
 				return
@@ -984,12 +1020,6 @@ if not RunService then
 				bodyVelocity.Velocity = Vector3.zero
 				bodyVelocity.P = 1000
 			end
-		end
-
-		v18.CharacterAdded:Connect(fn8)
-
-		if v18.Character then
-			fn8(v18.Character)
 		end
 
 		local locations = tbl8.Locations
