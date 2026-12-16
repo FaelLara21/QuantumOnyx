@@ -1351,19 +1351,19 @@ if not RunService then
 			if not v19 then
 				return
 			end
-			-- fn18(v19)   -- <<< comenta
+			fn18(v19)
 			if not fn11() then
 				return
 			end
 			local pos = flag3 and fn12(humanoidRootPart).Name:find("Temple of Time") or fn12(v19).Name:find("Temple of Time")
 
 			if tbl.BypassTP and fn16(v19) and not pos then
-				-- fn19(v19)   -- <<< comenta
+				fn19(v19)
 				if not fn11() then
 					return
 				end
 			else
-				-- fn20(v19)   -- <<< comenta essa linha
+				fn20(v19)
 			end
 
 			if tbl.ForceAnchoredY and not pos then
@@ -2952,7 +2952,7 @@ Restock: %s
 				return task.wait()
 			end
 			tbl8.NextSpawnCooldown[arg2] = true
-			task.wait(1)
+			task.wait(3)
 
 			if not tbl8.SpawnCache[arg2] then
 				local fortBuilderReplicatedSpawnPositi = v4:FindFirstChild("FortBuilderReplicatedSpawnPositionsFolder")
@@ -2975,7 +2975,7 @@ Restock: %s
 			tbl8.MobCycle[arg2] = (tbl8.MobCycle[arg2] or 0) % #v19 + 1
 			tweenManager:topos(CFrame.new(v19[tbl8.MobCycle[arg2]].Position + Vector3.new(0, math.max(tonumber(tbl.PosY) or 15, 1), 0)))
 
-			task.delay(1, function()
+			task.delay(3, function()
 				tbl8.NextSpawnCooldown[arg2] = nil
 			end)
 
