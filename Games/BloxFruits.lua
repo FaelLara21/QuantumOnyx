@@ -2952,10 +2952,14 @@ Restock: %s
 				return task.wait()
 			end
 			tbl8.NextSpawnCooldown[arg2] = true
-			task.wait(3)
+			task.wait(1)
 
 			if not tbl8.SpawnCache[arg2] then
 				local fortBuilderReplicatedSpawnPositi = v4:FindFirstChild("FortBuilderReplicatedSpawnPositionsFolder")
+				if not fortBuilderReplicatedSpawnPositi then
+		            tbl8.NextSpawnCooldown[arg2] = nil
+		            return arg:GetEnemies({ arg2 })
+		        end
 				local v19 = next
 				local children, v20 = fortBuilderReplicatedSpawnPositi:GetChildren()
 
@@ -2975,7 +2979,7 @@ Restock: %s
 			tbl8.MobCycle[arg2] = (tbl8.MobCycle[arg2] or 0) % #v19 + 1
 			tweenManager:topos(CFrame.new(v19[tbl8.MobCycle[arg2]].Position + Vector3.new(0, math.max(tonumber(tbl.PosY) or 15, 1), 0)))
 
-			task.delay(3, function()
+			task.delay(1, function()
 				tbl8.NextSpawnCooldown[arg2] = nil
 			end)
 
